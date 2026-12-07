@@ -1,79 +1,70 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { Phone, MapPin, Truck, FileText, UserCheck, ChevronRight, Star, ShieldCheck, Clock, HeartHandshake, Search, AlertCircle, Zap, Calculator, X, Skull } from "lucide-react";
+import { useState } from "react";
+import { Phone, MapPin, Truck, FileText, UserCheck, ShieldCheck, Clock, HeartHandshake, Search, AlertCircle, Calculator, X, Skull } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import ContactModal from "@/components/ContactModal";
-import { searchGlobalNearby, searchGlobalByKeyword, type POI, GLOBAL_MOCK_POIS } from "@/lib/global-map";
+import { searchGlobalByKeyword, type POI, GLOBAL_MOCK_POIS } from "@/lib/global-map";
 
 // Detailed Content Data
-const DETAILED_SERVICES: Record<string, { title: string; items: { name: string; price: number; img: string; desc: string }[] }> = {
+const DETAILED_SERVICES: Record<string, { title: string; items: { name: string; price: number; desc: string }[] }> = {
   shrouds: {
-    title: "Shrouds & Ceremonial Clothing",
+    title: "殡仪用品（示例）",
     items: [
       { 
-        name: "Classic Silk Shroud", 
+        name: "传统服装样例",
         price: 299, 
-        img: "https://images.unsplash.com/photo-1596461404969-9ae70f2830c1?w=800&auto=format&fit=crop&q=60", 
-        desc: "Hand-woven silk, dignified and traditional." 
+        desc: "演示条目，未核实商品或价格。"
       },
       { 
-        name: "Modern Suit Set", 
+        name: "现代礼服样例",
         price: 499, 
-        img: "https://images.unsplash.com/photo-1594938298603-c8148c472997?w=800&auto=format&fit=crop&q=60", 
-        desc: "Complete formal suit with accessories." 
+        desc: "演示条目，未核实商品或价格。"
       },
       { 
-        name: "Premium Embroidered Robe", 
+        name: "刺绣礼服样例",
         price: 899, 
-        img: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=800&auto=format&fit=crop&q=60", 
-        desc: "Exquisite craftsmanship with gold thread embroidery." 
+        desc: "演示条目，未核实商品或价格。"
       },
     ]
   },
   vehicles: {
-    title: "Hearse & Transportation",
+    title: "车辆服务（示例）",
     items: [
       { 
-        name: "Standard Service Van", 
+        name: "普通服务车辆样例",
         price: 300, 
-        img: "https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?w=800&auto=format&fit=crop&q=60", 
-        desc: "Reliable transport for initial transfer." 
+        desc: "演示条目，未核实车辆或价格。"
       },
       { 
-        name: "Cadillac Hearse", 
+        name: "礼仪车辆样例 A",
         price: 800, 
-        img: "https://images.unsplash.com/photo-1552519507-da3b142c6e3d?w=800&auto=format&fit=crop&q=60", 
-        desc: "Classic black Cadillac hearse for the procession." 
+        desc: "演示条目，未核实车辆或价格。"
       },
       { 
-        name: "Mercedes-Benz Ceremonial", 
+        name: "礼仪车辆样例 B",
         price: 1200, 
-        img: "https://images.unsplash.com/photo-1617788138017-80ad40651399?w=800&auto=format&fit=crop&q=60", 
-        desc: "Luxury European style for the highest honor." 
+        desc: "演示条目，未核实车辆或价格。"
       },
     ]
   },
   niches: {
-    title: "Memorial Niches & Urns",
+    title: "纪念用品（示例）",
     items: [
       { 
-        name: "Carved Wooden Urn", 
+        name: "木质骨灰盒样例",
         price: 150, 
-        img: "https://images.unsplash.com/photo-1633934542430-0905ccb5f050?w=800&auto=format&fit=crop&q=60", 
-        desc: "Solid wood with hand-carved details." 
+        desc: "演示条目，未核实商品或价格。"
       },
       { 
-        name: "White Marble Urn", 
+        name: "石材骨灰盒样例",
         price: 450, 
-        img: "https://images.unsplash.com/photo-1618220179428-22790b461013?w=800&auto=format&fit=crop&q=60", 
-        desc: "Pure natural marble, eternal and elegant." 
+        desc: "演示条目，未核实商品或价格。"
       },
       { 
-        name: "Jade Memorial Box", 
+        name: "纪念盒样例",
         price: 2000, 
-        img: "https://images.unsplash.com/photo-1605218427368-35b019b8e390?w=800&auto=format&fit=crop&q=60", 
-        desc: "Premium jade, symbolizing peace and eternity." 
+        desc: "演示条目，未核实商品或价格。"
       },
     ]
   }
@@ -81,9 +72,9 @@ const DETAILED_SERVICES: Record<string, { title: string; items: { name: string; 
 
 export default function Home() {
   const [isModalOpen, setModalOpen] = useState(false);
-  const [nearbyPois, setNearbyPois] = useState<POI[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [locationError, setLocationError] = useState<string | null>(null);
+  const [nearbyPois, setNearbyPois] = useState<POI[]>(GLOBAL_MOCK_POIS);
+  const [isLoading, setIsLoading] = useState(false);
+  const [searchMessage, setSearchMessage] = useState<string | null>(null);
   const [manualSearchQuery, setManualSearchQuery] = useState("");
   const [modalInitialData, setModalInitialData] = useState<{ services?: string[], price?: number }>({});
   
@@ -94,10 +85,10 @@ export default function Home() {
   const [selectedServices, setSelectedServices] = useState<string[]>([]);
   
   const estimateOptions = [
-    { id: "car", label: "Hearse Service", price: 800 },
-    { id: "shroud", label: "Shrouds & Clothing", price: 500 },
-    { id: "ceremony", label: "Ceremony Hall", price: 2000 },
-    { id: "urn", label: "Premium Urn", price: 450 },
+    { id: "car", label: "车辆服务（示例）", price: 800 },
+    { id: "shroud", label: "服装用品（示例）", price: 500 },
+    { id: "ceremony", label: "告别厅（示例）", price: 2000 },
+    { id: "urn", label: "骨灰盒（示例）", price: 450 },
   ];
 
   const toggleService = (id: string) => {
@@ -125,48 +116,20 @@ export default function Home() {
     setModalOpen(true);
   };
 
-  // Initial load: Try to get location and search
-  useEffect(() => {
-    // Helper to load fallback data
-    const loadFallbackData = () => {
-      console.log("Loading fallback global mock data");
-      setNearbyPois(GLOBAL_MOCK_POIS);
-      setLocationError("Unable to locate. Showing global demo data.");
-      setIsLoading(false);
-    };
-
-    if ("geolocation" in navigator) {
-      navigator.geolocation.getCurrentPosition(
-        async (position) => {
-          try {
-            const { latitude, longitude } = position.coords;
-            const pois = await searchGlobalNearby(latitude, longitude);
-            setNearbyPois(pois);
-            setIsLoading(false);
-          } catch (error) {
-            console.error("Search failed:", error);
-            loadFallbackData();
-          }
-        },
-        (error) => {
-          console.error("Geolocation error:", error);
-          loadFallbackData();
-        }
-      );
-    } else {
-      loadFallbackData();
-    }
-  }, []);
-
   const handleManualSearch = async () => {
-    if (!manualSearchQuery.trim()) return;
+    if (!manualSearchQuery.trim()) {
+      setNearbyPois(GLOBAL_MOCK_POIS);
+      setSearchMessage("请输入关键词；这里只筛选本地演示记录，不会查询真实服务点。");
+      return;
+    }
     setIsLoading(true);
     try {
       const pois = await searchGlobalByKeyword(manualSearchQuery);
       setNearbyPois(pois);
-      setLocationError(null); 
+      setSearchMessage(pois.length ? "以下仅为本地演示记录，未连接真实地点服务。" : "没有匹配的演示记录；当前不会查询真实服务点。");
     } catch (error) {
       console.error("Manual search failed:", error);
+      setSearchMessage("演示筛选失败，请清空关键词后重试。");
     } finally {
       setIsLoading(false);
     }
@@ -174,25 +137,25 @@ export default function Home() {
 
   const prices = [
     { 
-      title: "Essential Care", 
+      title: "基础方案（示例）",
       price: "1,999", 
-      desc: "Simple and dignified. Includes basic transport and farewell.",
-      features: ["Body Transport", "Basic Cooling", "Farewell Hall", "Standard Urn"]
+      desc: "仅用于展示套餐卡片；项目与金额均未核验。",
+      features: ["车辆服务（示例）", "冷藏服务（示例）", "告别厅（示例）", "骨灰盒（示例）"]
     },
     { 
-      title: "Premium Dignity", 
+      title: "尊享方案（示例）",
       price: "4,999", 
-      desc: "Full service with professional concierge guidance.",
-      features: ["Luxury Hearse", "3-Day Cooling", "Floral Arrangement", "Premium Shroud", "Full Guidance"],
+      desc: "仅用于展示套餐卡片；不构成真实报价或服务承诺。",
+      features: ["车辆服务（示例）", "冷藏服务（示例）", "鲜花布置（示例）", "服装用品（示例）", "流程协助（示例）"],
       recommend: true
     },
   ];
 
   const steps = [
-    { icon: Phone, title: "Request", desc: "24h Response" },
-    { icon: UserCheck, title: "Concierge", desc: "Arrive in 30m" },
-    { icon: FileText, title: "Confirm", desc: "Transparent" },
-    { icon: HeartHandshake, title: "Service", desc: "Peace of Mind" },
+    { icon: FileText, title: "选择演示项目", desc: "仅用于预览交互" },
+    { icon: UserCheck, title: "查看样例结果", desc: "没有真实客服或服务商" },
+    { icon: FileText, title: "核验实际信息", desc: "当前需要使用者自行核验" },
+    { icon: HeartHandshake, title: "真实服务流程", desc: "本原型尚未提供" },
   ];
 
   return (
@@ -229,13 +192,8 @@ export default function Home() {
               <div className="p-4 space-y-4">
                 {DETAILED_SERVICES[activeDetailCategory].items.map((item, idx) => (
                   <div key={idx} className="bg-slate-700/30 rounded-xl overflow-hidden border border-slate-700/50">
-                    <div className="h-40 w-full bg-slate-800 relative">
-                       {/* Placeholder Image using generic Unsplash if possible or just color block with text */}
-                       <img 
-                          src={item.img} 
-                          alt={item.name}
-                          className="w-full h-full object-cover opacity-80 hover:opacity-100 transition-opacity"
-                       />
+                    <div className="flex h-28 w-full items-center justify-center bg-gradient-to-br from-slate-800 to-indigo-950/70 text-xs text-slate-400">
+                      演示条目 · 未提供实物图片
                     </div>
                     <div className="p-4">
                       <div className="flex justify-between items-start mb-2">
@@ -250,7 +208,7 @@ export default function Home() {
                         }}
                         className="w-full bg-indigo-600/20 hover:bg-indigo-600 text-indigo-400 hover:text-white py-2 rounded-lg text-sm font-medium transition-colors"
                       >
-                        Inquire Now
+                        查看演示说明
                       </button>
                     </div>
                   </div>
@@ -265,15 +223,19 @@ export default function Home() {
       <header className="fixed top-0 w-full p-4 flex justify-between items-center border-b border-slate-800/50 backdrop-blur-sm z-50 bg-slate-900/90">
         <div className="flex items-center gap-2">
           <Skull className="w-6 h-6 text-indigo-400" />
-          <span className="text-white font-semibold text-lg tracking-tight">Dieleme</span>
+          <span className="text-white font-semibold text-lg tracking-tight">叠乐买</span>
         </div>
-        <button className="text-sm font-medium text-slate-400 hover:text-white transition-colors">
-          My Orders
+        <button type="button" onClick={openDefaultModal} className="text-sm font-medium text-slate-400 hover:text-white transition-colors">
+          原型说明
         </button>
       </header>
 
-      {/* Hero & Hotline */}
-      <section className="pt-24 pb-6 px-6 text-center space-y-6 relative overflow-hidden">
+      <aside role="note" className="mx-6 mt-20 rounded-xl border border-amber-400/30 bg-amber-400/10 px-4 py-3 text-sm leading-6 text-amber-100">
+        <strong>原型演示：</strong>服务点、地址、电话和金额均为未经核验的示例；定位、预约、客服回拨及真实服务尚未接入。请勿用于真实安排或紧急求助。
+      </aside>
+
+      {/* Hero & Demo entry */}
+      <section className="pt-10 pb-6 px-6 text-center space-y-6 relative overflow-hidden">
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-full bg-indigo-500/5 blur-[100px] -z-10 pointer-events-none" />
         
         <motion.div 
@@ -282,17 +244,19 @@ export default function Home() {
           className="space-y-2"
         >
           <h1 className="text-3xl font-bold text-white tracking-tight">
-            The Last Journey, <span className="text-indigo-400">With Warmth & Care</span>
+            叠乐买 <span className="text-indigo-400">殡葬服务体验原型</span>
           </h1>
-          <p className="text-slate-500 text-sm">Professional Funeral Platform · Transparent Pricing · Global Service</p>
+          <p className="text-slate-300 text-sm">演示地点列表、服务选项与费用计算界面；当前没有接入真实服务商。</p>
         </motion.div>
 
-        {/* Hotline Card */}
-        <motion.div 
+        {/* Demo status card */}
+        <motion.button
+          type="button"
+          aria-label="查看原型演示边界"
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ delay: 0.2 }}
-          className="bg-gradient-to-br from-indigo-600 to-violet-700 p-6 rounded-2xl shadow-xl shadow-indigo-900/20 text-white relative overflow-hidden group cursor-pointer"
+          className="w-full bg-gradient-to-br from-indigo-700 to-violet-800 p-6 rounded-2xl shadow-xl shadow-indigo-900/20 text-white relative overflow-hidden group cursor-pointer"
           onClick={openDefaultModal}
         >
           <div className="absolute right-0 top-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
@@ -300,43 +264,43 @@ export default function Home() {
           </div>
           
           <div className="relative z-10 flex flex-col items-center gap-2">
-            <div className="flex items-center gap-2 text-indigo-100 text-sm font-medium bg-white/10 px-3 py-1 rounded-full backdrop-blur-md">
-              <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-green-500"></span>
-              </span>
-              24/7 Global Concierge Hotline
+            <div className="flex items-center gap-2 text-amber-100 text-sm font-medium bg-white/10 px-3 py-1 rounded-full backdrop-blur-md">
+              <AlertCircle size={16} />
+              联系与预约：尚未接入
             </div>
-            <div className="text-3xl font-bold tracking-wider mt-2 font-mono">1-800-DIELEME</div>
+            <div className="text-xl font-bold tracking-wide mt-3">这是可交互的界面样稿</div>
+            <p className="mt-2 max-w-md text-sm leading-6 text-indigo-100">按钮只展示原型说明，不会拨号、收集联系方式或创建预约。</p>
             <div className="mt-4 w-full bg-white text-indigo-600 font-semibold py-3 rounded-xl shadow-lg active:scale-[0.98] transition-transform flex items-center justify-center gap-2">
-              <Phone size={18} />
-              Call Concierge
+              <AlertCircle size={18} />
+              查看演示边界
             </div>
           </div>
-        </motion.div>
+        </motion.button>
       </section>
 
       {/* Quick Actions / Catalog */}
       <section className="px-6 py-4">
         <div className="grid grid-cols-3 gap-3">
           {[
-            { icon: FileText, label: "Shrouds", key: "shrouds", color: "text-amber-400", bg: "bg-amber-400/10" },
-            { icon: Truck, label: "Vehicles", key: "vehicles", color: "text-blue-400", bg: "bg-blue-400/10" },
-            { icon: UserCheck, label: "Niches", key: "niches", color: "text-emerald-400", bg: "bg-emerald-400/10" },
+            { icon: FileText, label: "殡仪用品", key: "shrouds", color: "text-amber-400", bg: "bg-amber-400/10" },
+            { icon: Truck, label: "车辆样例", key: "vehicles", color: "text-blue-400", bg: "bg-blue-400/10" },
+            { icon: UserCheck, label: "纪念用品", key: "niches", color: "text-emerald-400", bg: "bg-emerald-400/10" },
           ].map((item, idx) => (
-            <motion.div 
+            <motion.button
+              type="button"
               key={idx} 
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.4 + idx * 0.1 }}
               onClick={() => setActiveDetailCategory(item.key)}
+              aria-label={`查看${item.label}演示内容`}
               className="bg-slate-800/50 p-4 rounded-xl flex flex-col items-center justify-center gap-3 hover:bg-slate-800 transition-colors cursor-pointer border border-slate-700/50 group"
             >
               <div className={`w-10 h-10 ${item.bg} ${item.color} rounded-full flex items-center justify-center group-hover:scale-110 transition-transform`}>
                 <item.icon size={20} />
               </div>
               <span className="text-sm font-medium text-slate-300">{item.label}</span>
-            </motion.div>
+            </motion.button>
           ))}
         </div>
       </section>
@@ -345,7 +309,7 @@ export default function Home() {
       <section className="px-6 py-6">
         <h2 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
           <Clock size={18} className="text-indigo-500" />
-          Service Process
+          演示流程
         </h2>
         <div className="bg-slate-800/30 rounded-2xl p-6 border border-slate-800">
           <div className="relative">
@@ -369,53 +333,41 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Nearby Funeral Homes (Google Maps Style) */}
+      {/* Synthetic demo locations */}
       <section className="px-6 py-6">
         <h2 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
           <MapPin size={18} className="text-indigo-500" />
-          Nearby Funeral Homes (Global)
+          服务点列表（演示）
         </h2>
 
-        {/* Map Embed Placeholder */}
-        <div className="w-full h-48 bg-slate-800 rounded-xl mb-4 overflow-hidden relative group">
-           {/* Simulate a Google Map View */}
-           <div className="absolute inset-0 bg-slate-700 flex items-center justify-center">
-              <span className="text-slate-500 text-sm flex items-center gap-2">
-                 <MapPin size={16} /> Google Maps View
-              </span>
-           </div>
-           {/* Interactive overlay */}
-           <iframe 
-             className="absolute inset-0 w-full h-full opacity-60 grayscale hover:grayscale-0 transition-all duration-700"
-             src="https://www.google.com/maps/embed?pb=!1m14!1m12!1m3!1d3022.0606825994123!2d-73.985428!3d40.748817!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!5e0!3m2!1sen!2sus!4v1620000000000!5m2!1sen!2sus"
-             loading="lazy"
-           />
-           <div className="absolute bottom-2 right-2 bg-white/90 text-black text-[10px] px-2 py-0.5 rounded shadow">Google</div>
+        <div className="mb-4 rounded-xl border border-slate-700 bg-gradient-to-br from-slate-800 to-indigo-950/60 p-5">
+          <p className="flex items-center gap-2 text-sm font-medium text-white"><MapPin size={16} className="text-indigo-300" />地图服务未接入</p>
+          <p className="mt-2 text-xs leading-5 text-slate-400">列表由本地合成样例组成，不读取设备位置，也不连接地图或服务商数据。</p>
         </div>
 
-        {locationError && (
-          <div className="bg-slate-800/40 border border-slate-700/50 p-4 rounded-xl space-y-3 mb-4">
-            <div className="flex items-center gap-2 text-amber-500 text-sm">
-              <AlertCircle size={16} />
-              <span>{locationError}</span>
-            </div>
-            <div className="flex gap-2">
-              <input 
-                type="text" 
-                placeholder="Search City (e.g., New York)"
-                value={manualSearchQuery}
-                onChange={(e) => setManualSearchQuery(e.target.value)}
-                className="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500 placeholder:text-slate-600"
-              />
-              <button 
-                onClick={handleManualSearch}
-                className="bg-indigo-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-indigo-500 transition-colors flex items-center gap-1 shrink-0"
-              >
-                <Search size={16} />
-                Search
-              </button>
-            </div>
-          </div>
+        <div className="mb-4 flex gap-2">
+          <input
+            type="search"
+            aria-label="筛选演示服务点"
+            placeholder="筛选演示记录"
+            value={manualSearchQuery}
+            onChange={(e) => setManualSearchQuery(e.target.value)}
+            onKeyDown={(e) => { if (e.key === "Enter") void handleManualSearch(); }}
+            className="min-w-0 flex-1 rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white placeholder:text-slate-500 focus:border-indigo-500 focus:outline-none"
+          />
+          <button
+            type="button"
+            onClick={() => void handleManualSearch()}
+            className="flex shrink-0 items-center gap-1 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-indigo-500"
+          >
+            <Search size={16} />
+            筛选
+          </button>
+        </div>
+        {searchMessage && (
+          <p role="status" className="mb-3 rounded-lg bg-slate-800/70 px-3 py-2 text-xs leading-5 text-slate-300">
+            {searchMessage}
+          </p>
         )}
 
         <div className="space-y-3">
@@ -446,20 +398,22 @@ export default function Home() {
                     href={`tel:${home.tel.split(';')[0]}`}
                     className="w-10 h-10 bg-indigo-500/10 text-indigo-400 rounded-full flex items-center justify-center hover:bg-indigo-500 hover:text-white transition-all shrink-0"
                   >
-                    <Phone size={18} />
+                    <AlertCircle size={18} />
                   </a>
                 ) : (
                   <button 
+                    type="button"
+                    aria-label={`查看${home.name}的演示说明`}
                     onClick={openDefaultModal}
                     className="w-10 h-10 bg-slate-700/30 text-slate-500 rounded-full flex items-center justify-center hover:bg-slate-700 hover:text-slate-300 transition-all shrink-0"
                   >
-                    <Phone size={18} />
+                    <AlertCircle size={18} />
                   </button>
                 )}
               </motion.div>
             ))
-          ) : !locationError && (
-             <div className="text-center py-8 text-slate-500 text-sm">No results found. Try manual search.</div>
+          ) : (
+             <div className="text-center py-8 text-slate-500 text-sm">没有匹配的演示记录。</div>
           )}
         </div>
       </section>
@@ -468,7 +422,7 @@ export default function Home() {
       <section className="px-6 py-6 bg-slate-800/20">
          <h2 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
             <Calculator size={18} className="text-indigo-500" />
-            Cost Estimator
+            费用计算样例
          </h2>
          <div className="bg-slate-800 border border-slate-700 rounded-2xl p-5 shadow-lg">
             <div className="space-y-4">
@@ -499,7 +453,7 @@ export default function Home() {
 
             <div className="mt-6 pt-4 border-t border-slate-700 flex items-center justify-between">
                <div className="flex flex-col">
-                  <span className="text-xs text-slate-500">Estimated Total</span>
+                  <span className="text-xs text-slate-400">演示金额 · 非报价</span>
                   <span className="text-2xl font-bold text-white font-mono">
                      <span className="text-sm align-top mr-0.5">$</span>
                      {estimatedTotal}
@@ -509,7 +463,7 @@ export default function Home() {
                   onClick={handleEstimateBook}
                   className="bg-white text-indigo-600 px-5 py-2.5 rounded-xl text-sm font-bold shadow-lg active:scale-95 transition-transform"
                >
-                  Book Plan
+                  查看演示说明
                </button>
             </div>
          </div>
@@ -519,7 +473,7 @@ export default function Home() {
       <section className="px-6 py-6">
         <h2 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
           <ShieldCheck size={18} className="text-indigo-500" />
-          Transparent Pricing
+          套餐价格样例
         </h2>
         <div className="flex gap-4 overflow-x-auto pb-4 -mx-6 px-6 snap-x">
           {prices.map((item, idx) => (
@@ -533,7 +487,7 @@ export default function Home() {
             >
               {item.recommend && (
                 <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-gradient-to-r from-indigo-500 to-violet-500 text-white text-[10px] font-bold px-3 py-1 rounded-full shadow-lg">
-                  Recommended
+                  示例套餐
                 </div>
               )}
               <h3 className="text-white font-bold text-lg">{item.title}</h3>
@@ -562,7 +516,7 @@ export default function Home() {
                     : "bg-slate-700 text-slate-200 hover:bg-slate-600"
                 }`}
               >
-                Select Plan
+                查看演示说明
               </button>
             </div>
           ))}
@@ -575,12 +529,14 @@ export default function Home() {
         animate={{ scale: 1 }}
         className="fixed bottom-6 right-6 z-30"
       >
-        <button 
+        <button
+          type="button"
+          aria-label="查看原型演示说明"
           onClick={openDefaultModal}
           className="bg-indigo-600 hover:bg-indigo-500 text-white w-14 h-14 rounded-full shadow-2xl shadow-indigo-500/40 flex items-center justify-center transition-all hover:scale-110 active:scale-95 group relative"
         >
           <div className="absolute inset-0 bg-indigo-400 rounded-full animate-ping opacity-20" />
-          <Phone size={24} className="fill-current" />
+          <AlertCircle size={24} />
         </button>
       </motion.div>
 
