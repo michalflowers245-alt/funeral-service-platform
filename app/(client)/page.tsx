@@ -475,11 +475,11 @@ export default function Home() {
           <ShieldCheck size={18} className="text-indigo-500" />
           套餐价格样例
         </h2>
-        <div className="flex gap-4 overflow-x-auto pb-4 -mx-6 px-6 snap-x">
+        <div className="flex flex-col gap-4 pb-4 sm:flex-row">
           {prices.map((item, idx) => (
             <div 
               key={idx} 
-              className={`min-w-[280px] p-5 rounded-2xl border snap-center relative ${
+              className={`relative w-full min-w-0 shrink-0 p-5 rounded-2xl border sm:w-[280px] sm:min-w-[280px] ${
                 item.recommend 
                   ? "bg-slate-800 border-indigo-500/50 shadow-lg shadow-indigo-900/10" 
                   : "bg-slate-800/30 border-slate-700/50"
