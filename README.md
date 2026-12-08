@@ -57,3 +57,11 @@ npm start
 ## 许可证
 
 原创应用源码采用 MIT。第三方依赖、标志、外部服务和内容各自保留其适用许可；详见 [LICENSE-SCOPE.md](LICENSE-SCOPE.md)。
+
+
+## 工具链维护
+
+2026-12-08 在隔离克隆中检查 ESLint 升级：当前 `eslint@9.39.5` 已进入官方 EOL 阶段；`eslint-config-next@16.5.1` 的 peer 范围写为 ESLint `>=9`，但其依赖的 `eslint-plugin-import`、`eslint-plugin-jsx-a11y` 和 `eslint-plugin-react` 仍将 peer 范围限制在 ESLint 9。试装 `eslint@10.16.0` 时 `npm run lint`、`npm run build` 都通过，安装器仍报告 peer 冲突，因此本次保留原锁定。待这些插件正式支持 ESLint 10 后再升级，或另行迁移到兼容的 lint 工具链。
+
+- [ESLint 版本支持状态](https://eslint.org/version-support/)
+- [Next.js ESLint 配置说明](https://nextjs.org/docs/pages/api-reference/config/eslint)

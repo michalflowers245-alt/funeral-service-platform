@@ -8,3 +8,8 @@
 - 把页面标题、关键流程和核心按钮改为中文，说明费用是演示金额而非报价。
 - 升级至 Next.js 16.5.1、React 19.3.1 和 ESLint CLI；Node.js 25.9.0 下构建与 lint 通过，`npm audit` 为 0 项漏洞。
 - 补充首次使用、数据范围、隐私边界和维护说明。
+
+
+## 维护核查（2026-12-08）
+
+- 2026-12-08：在隔离克隆中通过 `npm ci`、`npm run lint` 与 `npm run build`；确认 ESLint 9 已 EOL，但当前 Next.js 插件 peer 范围阻止无冲突升级到 ESLint 10，故保留依赖锁定并记录升级门槛。
